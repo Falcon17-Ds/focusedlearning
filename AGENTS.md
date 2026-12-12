@@ -31,4 +31,5 @@ use the editor.
 
 ## Application structure
 - Keep the shared workspace shell in the root layout and reusable presentation elements in `src/components/studysprint`; each navigation destination has its own content route so navigation and page metadata stay consistent.
-- Store study sessions in dashboard React state only, and validate them with the shared study-session schema before inserting; derive today's time by local study date and session count from actual entries, keeping untouched dashboard areas free of fabricated data.
+- Keep session persistence in a reusable localStorage adapter and hook; restore only after hydration and write synchronously before confirming saves to avoid overwriting stored sessions on first render.
+- Validate stored sessions independently from form inputs, preserve stable IDs, and deduplicate by ID; derive dashboard totals from restored entries and keep the form open on storage failure to avoid silent data loss.

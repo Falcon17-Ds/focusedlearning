@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { format, parseISO } from "date-fns";
 import { CalendarDays, Check, Plus, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,13 +13,19 @@ import { isStudyDate, studySessionSchema, type StudySession, type StudySessionIn
 type Errors = Partial<Record<keyof StudySessionInput, string>>;
 const emptyForm: StudySessionInput = { subject: "", topic: "", date: "", duration: "", notes: "" };
 
-export function AddSessionDialog({ onSave }: { onSave: (session: StudySession) => void }) {
+export function AddSessionDialog({ onSave }: { onSave: (session: StudySession) => boolean }) {
   const [open, setOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [values, setValues] = useState<StudySessionInput>(emptyForm);
   const [errors, setErrors] = useState<Errors>({});
+  const sessionId = useRef<string | null>(null);
+  const submitted = useRef(false);
 
   function changeOpen(next: boolean) {
+    if (next) {
+      sessionId.current = crypto.randomUUID();
+      submitted.current = false;
+    }
     setOpen(next);
     setCalendarOpen(false);
     setErrors({});
@@ -36,6 +42,7 @@ export function AddSessionDialog({ onSave }: { onSave: (session: StudySession) =
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitted.current) return;
     const result = studySessionSchema.safeParse(values);
     if (!result.success) {
       const next: Errors = {};
@@ -51,7 +58,10 @@ export function AddSessionDialog({ onSave }: { onSave: (session: StudySession) =
       }
       return;
     }
-    onSave({ ...result.data, id: crypto.randomUUID() });
+    const id = sessionId.current ?? crypto.randomUUID();
+    sessionId.current = id;
+    if (!onSave({ ...result.data, id })) return;
+    submitted.current = true;
     changeOpen(false);
   }
   function error(field: keyof StudySessionInput) {

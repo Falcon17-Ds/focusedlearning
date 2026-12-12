@@ -1,10 +1,11 @@
 import { ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleCheck, Clock3, Lightbulb, ListChecks, Sparkles, Target, Timer, TrendingUp, type LucideIcon } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { AddSessionDialog } from "@/components/studysprint/add-session-dialog";
 import { RecentSessions } from "@/components/studysprint/recent-sessions";
 import { formatStudyDuration, getStudyTotals, type StudySession } from "@/lib/study-session";
+import { useStudySessions } from "@/hooks/use-study-sessions";
 
 export function PageHeading({ title, subtitle, eyebrow = "YOUR WORKSPACE" }: { title: string; subtitle: string; eyebrow?: string }) {
   return <div className="mb-8"><div className="mb-3 flex items-center gap-2 text-[10px] font-semibold tracking-[0.13em] text-primary"><span className="h-px w-5 bg-primary" />{eyebrow}</div><h1 className="text-[27px] font-semibold leading-tight sm:text-[32px]">{title}</h1><p className="mt-3 text-[13px] text-muted-foreground">{subtitle}</p></div>;
@@ -36,11 +37,12 @@ function SmartInsights() {
 }
 
 export function Dashboard() {
-  const [sessions, setSessions] = useState<StudySession[]>([]);
+  const { sessions, addSession } = useStudySessions();
   const totals = getStudyTotals(sessions, format(new Date(), "yyyy-MM-dd"));
   function saveSession(session: StudySession) {
-    setSessions((previous) => [session, ...previous]);
+    if (!addSession(session)) return false;
     toast.success("Study session saved!", { description: `${session.subject} · ${formatStudyDuration(session.duration)}. Every focused moment counts.` });
+    return true;
   }
   return <><div className="mb-8 grid grid-cols-1 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"><div className="min-w-0 [&>div]:mb-0"><PageHeading title="Your progress starts here." subtitle="Make every study session count." /></div><AddSessionDialog onSave={saveSession} /></div><div className="mb-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{summaries.map(({ title, icon: Icon, note, cyan }, index) => {
     const hasData = sessions.length > 0 && index < 2;
