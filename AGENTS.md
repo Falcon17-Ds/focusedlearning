@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application structure
+- Keep the shared workspace shell in the root layout and reusable presentation elements in `src/components/studysprint`; each navigation destination has its own content route so navigation and page metadata stay consistent.
+- Keep this initial foundation presentation-only, with unpopulated study metrics and no persistence or session logic, so future features can be added without fabricated activity.
