@@ -31,4 +31,4 @@ use the editor.
 
 ## Application structure
 - Keep the shared workspace shell in the root layout and reusable presentation elements in `src/components/studysprint`; each navigation destination has its own content route so navigation and page metadata stay consistent.
-- Keep this initial foundation presentation-only, with unpopulated study metrics and no persistence or session logic, so future features can be added without fabricated activity.
+- Store study sessions in dashboard React state only, and validate them with the shared study-session schema before inserting; derive today's time by local study date and session count from actual entries, keeping untouched dashboard areas free of fabricated data.

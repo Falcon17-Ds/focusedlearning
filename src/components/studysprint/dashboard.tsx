@@ -1,5 +1,10 @@
 import { ArrowUpRight, BookOpen, ChartNoAxesCombined, CircleCheck, Clock3, Lightbulb, ListChecks, Sparkles, Target, Timer, TrendingUp, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { format } from "date-fns";
+import { toast } from "sonner";
+import { AddSessionDialog } from "@/components/studysprint/add-session-dialog";
+import { RecentSessions } from "@/components/studysprint/recent-sessions";
+import { formatStudyDuration, getStudyTotals, type StudySession } from "@/lib/study-session";
 
 export function PageHeading({ title, subtitle, eyebrow = "YOUR WORKSPACE" }: { title: string; subtitle: string; eyebrow?: string }) {
   return <div className="mb-8"><div className="mb-3 flex items-center gap-2 text-[10px] font-semibold tracking-[0.13em] text-primary"><span className="h-px w-5 bg-primary" />{eyebrow}</div><h1 className="text-[27px] font-semibold leading-tight sm:text-[32px]">{title}</h1><p className="mt-3 text-[13px] text-muted-foreground">{subtitle}</p></div>;
@@ -31,9 +36,19 @@ function SmartInsights() {
 }
 
 export function Dashboard() {
-  return <><PageHeading title="Your progress starts here." subtitle="Make every study session count." /><div className="mb-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{summaries.map(({ title, icon: Icon, note, cyan }) => <article key={title} className="panel summary-card"><div className="flex items-center justify-between"><span className={`icon-tile ${cyan ? "cyan" : ""}`}><Icon size={18} /></span><span className="text-[9px] text-muted-foreground">NOT STARTED</span></div><h2 className="mt-4 text-[11px] font-medium text-muted-foreground">{title}</h2><div className="mt-2 flex items-center gap-3"><span className="text-[25px] leading-none text-foreground/80" aria-label="No data">—</span><span className="text-[9px] leading-relaxed text-muted-foreground">{note}</span></div></article>)}</div>
+  const [sessions, setSessions] = useState<StudySession[]>([]);
+  const totals = getStudyTotals(sessions, format(new Date(), "yyyy-MM-dd"));
+  function saveSession(session: StudySession) {
+    setSessions((previous) => [session, ...previous]);
+    toast.success("Study session saved!", { description: `${session.subject} · ${formatStudyDuration(session.duration)}. Every focused moment counts.` });
+  }
+  return <><div className="mb-8 grid grid-cols-1 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"><div className="min-w-0 [&>div]:mb-0"><PageHeading title="Your progress starts here." subtitle="Make every study session count." /></div><AddSessionDialog onSave={saveSession} /></div><div className="mb-7 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{summaries.map(({ title, icon: Icon, note, cyan }, index) => {
+    const hasData = sessions.length > 0 && index < 2;
+    const value = index === 0 ? formatStudyDuration(totals.todayMinutes) : String(totals.sessionCount);
+    return <article key={title} className="panel summary-card"><div className="flex items-center justify-between"><span className={`icon-tile ${cyan ? "cyan" : ""}`}><Icon size={18} /></span><span className="text-[9px] text-muted-foreground">{hasData ? (index === 0 ? "TODAY" : "TOTAL SESSIONS") : "NOT STARTED"}</span></div><h2 className="mt-4 text-[11px] font-medium text-muted-foreground">{title}</h2><div className="mt-2 flex items-center gap-3"><span className="break-words text-[25px] leading-none text-foreground/80" aria-label={hasData ? `${title}: ${value}` : "No data"}>{hasData ? value : "—"}</span><span className="text-[9px] leading-relaxed text-muted-foreground">{hasData ? (index === 0 ? "Focused time today" : "Every session counts") : note}</span></div></article>;
+  })}</div>
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]"><WeeklyActivity /><SmartInsights /></div>
-    <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]"><section className="panel min-w-0 p-5 sm:p-6"><SectionHeading icon={HistoryIcon} title="Recent Study Sessions" extra={<span className="text-[10px] text-muted-foreground">A clean slate</span>} /><EmptyState icon={Timer} title="Your story starts with one session." description="When you begin studying, your recent sessions will find a home here." compact /></section><section className="panel insight-feature flex flex-col p-6"><span className="mb-4 flex size-10 items-center justify-center rounded-lg border border-primary/20 bg-violet-soft text-primary"><Target size={21} /></span><p className="text-[9px] font-semibold tracking-[0.12em] text-accent-foreground">A LITTLE INSPIRATION</p><h2 className="mt-3 max-w-[230px] text-[22px] font-semibold leading-snug">Progress isn’t a sprint.<br />It’s showing up.</h2><p className="mt-3 max-w-[245px] text-xs leading-relaxed text-muted-foreground">Big goals are built on small, focused moments. You’ve got this.</p><span className="mt-auto flex items-center gap-2 pt-5 text-[10px] font-medium text-accent-foreground">Make room for your potential <ArrowUpRight size={13} /></span></section></div></>;
+    <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]"><section className="panel min-w-0 p-5 sm:p-6"><SectionHeading icon={HistoryIcon} title="Recent Study Sessions" extra={<span className="text-[10px] text-muted-foreground">{sessions.length ? `${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}` : "A clean slate"}</span>} />{sessions.length ? <RecentSessions sessions={sessions} /> : <EmptyState icon={Timer} title="Your story starts with one session." description="When you begin studying, your recent sessions will find a home here." compact />}</section><section className="panel insight-feature flex flex-col p-6"><span className="mb-4 flex size-10 items-center justify-center rounded-lg border border-primary/20 bg-violet-soft text-primary"><Target size={21} /></span><p className="text-[9px] font-semibold tracking-[0.12em] text-accent-foreground">A LITTLE INSPIRATION</p><h2 className="mt-3 max-w-[230px] text-[22px] font-semibold leading-snug">Progress isn’t a sprint.<br />It’s showing up.</h2><p className="mt-3 max-w-[245px] text-xs leading-relaxed text-muted-foreground">Big goals are built on small, focused moments. You’ve got this.</p><span className="mt-auto flex items-center gap-2 pt-5 text-[10px] font-medium text-accent-foreground">Make room for your potential <ArrowUpRight size={13} /></span></section></div></>;
 }
 
 const HistoryIcon = ListChecks;
