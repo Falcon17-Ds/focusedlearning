@@ -1,4 +1,4 @@
-# Persistent Study Sessions
-- [x] Add reusable validated localStorage reads and writes with stable IDs and deduplication.
-- [x] Restore dashboard state after hydration and save immediately without changing the form or design.
-- [x] Test malformed data, storage failures, refresh, reopening, totals, and duplicate prevention.
+# Edit and Delete Study Sessions
+- [x] Reuse the validated session form for pre-filled editing and add confirmed deletion controls.
+- [x] Persist ID-preserving changes and update totals and the weekly chart immediately.
+- [x] Verify editing, confirmation, deletion, untouched sessions, and refresh persistence on desktop and mobile.

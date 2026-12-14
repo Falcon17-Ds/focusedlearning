@@ -33,3 +33,5 @@ use the editor.
 - Keep the shared workspace shell in the root layout and reusable presentation elements in `src/components/studysprint`; each navigation destination has its own content route so navigation and page metadata stay consistent.
 - Keep session persistence in a reusable localStorage adapter and hook; restore only after hydration and write synchronously before confirming saves to avoid overwriting stored sessions on first render.
 - Validate stored sessions independently from form inputs, preserve stable IDs, and deduplicate by ID; derive dashboard totals from restored entries and keep the form open on storage failure to avoid silent data loss.
+- Reuse the session form for edits, mutate authoritative stored records by ID, and require confirmation for deletion; avoid merging stale in-memory sessions back into storage because it can resurrect deleted records.
+- Derive the weekly chart from the same session state using a Monday-start local calendar week so date and duration edits update the correct day.

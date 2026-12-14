@@ -37,6 +37,14 @@ export function readStudySessions(storage: Pick<Storage, "getItem">) {
   return parseStoredSessions(storage.getItem(STUDY_SESSIONS_STORAGE_KEY));
 }
 
+export function editStoredSession(sessions: StudySession[], updated: StudySession) {
+  return uniqueStudySessions(sessions).map((session) => session.id === updated.id ? { ...updated, id: session.id } : session);
+}
+
+export function deleteStoredSession(sessions: StudySession[], id: string) {
+  return sessions.filter((session) => session.id !== id);
+}
+
 export function writeStudySessions(storage: Pick<Storage, "setItem">, sessions: StudySession[]) {
   const valid = z.array(storedSessionSchema).safeParse(sessions);
   if (!valid.success) return false;

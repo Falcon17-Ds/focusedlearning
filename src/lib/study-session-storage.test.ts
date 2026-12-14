@@ -1,10 +1,25 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getStudyTotals, type StudySession } from "./study-session";
-import { parseStoredSessions, readStudySessions, STUDY_SESSIONS_STORAGE_KEY, writeStudySessions } from "./study-session-storage";
+import { deleteStoredSession, editStoredSession, parseStoredSessions, readStudySessions, STUDY_SESSIONS_STORAGE_KEY, writeStudySessions } from "./study-session-storage";
 
 const session: StudySession = { id: "ca45074f-a2a1-450b-9815-d960b753b7e8", subject: "Mathematics", topic: "Calculus", date: "2026-12-12", duration: 45, notes: "Review tomorrow" };
 
 describe("Study session storage", () => {
+  it("edits one session without duplicating or changing its ID or other sessions", () => {
+    const other = { ...session, id: "other", subject: "Physics" };
+    const updated = { ...session, subject: "Algebra", topic: "Equations", duration: 60, notes: "Done" };
+    writeStudySessions(localStorage, editStoredSession([session, other], updated));
+    expect(readStudySessions(localStorage)).toEqual([updated, other]);
+  });
+  it("does not recreate a missing session when editing", () => {
+    expect(editStoredSession([], session)).toEqual([]);
+  });
+  it("deletes only the selected session and persists remaining sessions", () => {
+    const other = { ...session, id: "other", subject: "Physics" };
+    writeStudySessions(localStorage, deleteStoredSession([session, other], session.id));
+    expect(readStudySessions(localStorage)).toEqual([other]);
+    expect(deleteStoredSession([other], "missing")).toEqual([other]);
+  });
   beforeEach(() => localStorage.clear());
   it("writes new sessions immediately and restores all fields with the same ID", () => {
     expect(writeStudySessions(localStorage, [session])).toBe(true);
