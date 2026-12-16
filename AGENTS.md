@@ -35,3 +35,4 @@ use the editor.
 - Validate stored sessions independently from form inputs, preserve stable IDs, and deduplicate by ID; derive dashboard totals from restored entries and keep the form open on storage failure to avoid silent data loss.
 - Reuse the session form for edits, mutate authoritative stored records by ID, and require confirmation for deletion; avoid merging stale in-memory sessions back into storage because it can resurrect deleted records.
 - Derive the weekly chart from the same session state using a Monday-start local calendar week so date and duration edits update the correct day.
+- Keep history filters as a non-mutating derived view of the shared session hook; date ranges include today and the preceding 6 or 29 local calendar days, excluding future dates, so edits and deletions still target authoritative records by ID.
