@@ -36,3 +36,6 @@ use the editor.
 - Reuse the session form for edits, mutate authoritative stored records by ID, and require confirmation for deletion; avoid merging stale in-memory sessions back into storage because it can resurrect deleted records.
 - Derive the weekly chart from the same session state using a Monday-start local calendar week so date and duration edits update the correct day.
 - Keep history filters as a non-mutating derived view of the shared session hook; date ranges include today and the preceding 6 or 29 local calendar days, excluding future dates, so edits and deletions still target authoritative records by ID.
+- Keep daily goals in their own validated localStorage adapter and hydration-safe hook, writing before confirming saves; storage failures must preserve the previous goal.
+- Share daily progress and weekly analytics calculations between the dashboard and goals page; cap only the progress bar at 100%, retain actual completion percentages, and divide weekly totals by seven for the calendar-week daily average.
+- Refresh the local study date at midnight or when returning to the tab so daily progress and the Monday-start chart remain current without a reload.
