@@ -1,4 +1,5 @@
-# Daily Study Goals & Analytics
-- [x] Persist a validated daily goal with a sensible default and minutes/hours editing.
-- [x] Connect dashboard and Goals & Analytics to live daily progress and current-week totals.
-- [x] Test storage, calculations, session changes, refresh persistence, and mobile/desktop flows.
+# Final deployment check
+- [ ] Verify all six features, refresh/reopen persistence, original-record integrity, and error handling.
+- [ ] Check desktop/mobile navigation, forms, charts, filtering, and all page destinations.
+- [ ] Fix confirmed issues only and rerun affected checks.
+- [ ] Confirm tests, current build health, dependency security, and deployment readiness.
